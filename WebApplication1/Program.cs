@@ -39,7 +39,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 // RBAC Policy Noteren
 builder.Services.AddAuthorizationBuilder()
-.AddPolicy("RequireEditorOrAdmin", policy => policy.RequireRole("Editor", "Admin"))
+.AddPolicy("RequireEditorOrAdminRole", policy => policy.RequireRole("Editor", "Admin"))
 .AddPolicy("RequireAdmin", policy => policy.RequireRole("Admin"));
 
 // Registreer je Services
