@@ -18,9 +18,17 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // ASP.NET Core Identity API
-builder.Services.AddIdentity<IdentityUser, IdentityRole>()
-    .AddEntityFrameworkStores<ApplicationDbContext>()
-    .AddDefaultTokenProviders();
+builder.Services.AddIdentityApiEndpoints<IdentityUser>()
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<ApplicationDbContext>();
+
+
+//RBAC Policy toepassen 
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("RequireAdmin", policy => policy.RequireRole("Admin"));
+    options.AddPolicy("RequireEditorOrAdminRole", policy => policy.RequireRole("Editor", "Admin"));
+});
 
 // Cookies configureren zodat we 401 Unauthorized en 403 Forbidden teruggeven in plaats van redirects naar login pagina's
 builder.Services.ConfigureApplicationCookie(options =>
@@ -37,10 +45,18 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
-// RBAC Policy Noteren
-builder.Services.AddAuthorizationBuilder()
-.AddPolicy("RequireEditorOrAdminRole", policy => policy.RequireRole("Editor", "Admin"))
-.AddPolicy("RequireAdmin", policy => policy.RequireRole("Admin"));
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ReactFrontend", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173", "http://localhost:3000")
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials();
+    });
+});
+
+
 
 // Registreer je Services
 builder.Services.AddScoped<IProjectService, ProjectService>();
@@ -55,10 +71,13 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("ReactFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Map de Minimal API endpoints voor Projecten, Blogs en Authenticatie
+app.MapGroup("/api/auth")
+.WithTags("Authentication")
+.MapIdentityApi<IdentityUser>();
 app.MapAuthEndpoints();
 app.MapProjectEndpoints();
 app.MapBlogEndpoints();
