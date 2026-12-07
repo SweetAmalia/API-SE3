@@ -1,15 +1,20 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function RegisterPage() {
-  const { register } = useAuth();
+  const { user, register } = useAuth();
   const navigate = useNavigate();
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  if (user) {
+    return <Navigate to="/projects" replace />;
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -18,10 +23,17 @@ export default function RegisterPage() {
     setSubmitting(true);
     try {
       const res = await register(email, password);
-      setSuccess(res?.message || 'Account registered with Gast role! Redirecting to login...');
-      setTimeout(() => navigate('/login'), 1500);
+      setSuccess(res?.message || 'Account registered! Redirecting to login...');
+      setTimeout(() => {
+        navigate('/login', { state: { registered: true } });
+      }, 1500);
     } catch (err) {
-      setError(err.message);
+      if (err.validationErrors) {
+        const details = Object.values(err.validationErrors).flat().join(' ');
+        setError(details || err.message);
+      } else {
+        setError(err.message);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -42,6 +54,7 @@ export default function RegisterPage() {
         <input
           id="reg-email"
           type="email"
+          autoComplete="email"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -51,6 +64,7 @@ export default function RegisterPage() {
         <input
           id="reg-password"
           type="password"
+          autoComplete="new-password"
           required
           minLength={6}
           value={password}
