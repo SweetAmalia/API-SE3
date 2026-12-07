@@ -17,10 +17,10 @@ builder.Services.AddValidation();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// 2. ASP.NET Core Identity
-builder.Services.AddIdentity<IdentityUser, IdentityRole>()
-    .AddEntityFrameworkStores<ApplicationDbContext>()
-    .AddDefaultTokenProviders();
+// 2. ASP.NET Core Identity + Identity API Endpoints (with Roles)
+builder.Services.AddIdentityApiEndpoints<IdentityUser>()
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<ApplicationDbContext>();
 
 // 3. Veilige Cookie-instellingen (HttpOnly, SameSite, Secure in productie, 401/403 statuscodes)
 builder.Services.ConfigureApplicationCookie(options =>

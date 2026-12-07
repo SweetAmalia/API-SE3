@@ -8,6 +8,7 @@ public static class AuthEndpoints
     public static void MapAuthEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/auth").WithTags("Authentication");
+        group.MapIdentityApi<IdentityUser>();
 
         //logout endpoint
         group.MapPost("/logout", async (SignInManager<IdentityUser> signInManager) =>

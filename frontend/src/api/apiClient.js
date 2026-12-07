@@ -14,7 +14,7 @@ export async function apiFetch(endpoint, options = {}) {
   const response = await fetch(url, {
     ...options,
     credentials: 'include',
-    headers: { 
+    headers: {
       'Content-Type': 'application/json',
       'X-Requested-With': 'XMLHttpRequest',
       ...options.headers,
@@ -27,7 +27,7 @@ export async function apiFetch(endpoint, options = {}) {
 
   let data = null;
   const contentType = response.headers.get('content-type');
-  if (contentType && contentType.includes('application/json')) {
+  if (contentType && (contentType.includes('application/json') || contentType.includes('application/problem+json'))) {
     data = await response.json();
   }
 
@@ -43,20 +43,40 @@ export async function apiFetch(endpoint, options = {}) {
     }
     if (response.status === 400) {
       let fieldErrors = null;
+      let detailMessage = data?.title || data?.message || 'Validation failed.';
+
       if (data?.errors && typeof data.errors === 'object' && !Array.isArray(data.errors)) {
-        fieldErrors = data.errors;
+        fieldErrors = {};
+        const allMessages = [];
+
+        for (const [key, messages] of Object.entries(data.errors)) {
+          const list = Array.isArray(messages) ? messages : [String(messages)];
+          allMessages.push(...list);
+
+          const lowerKey = key.toLowerCase();
+          if (lowerKey.startsWith('password')) {
+            fieldErrors.password = [...(fieldErrors.password || []), ...list];
+          } else if (lowerKey.includes('email') || lowerKey.includes('username')) {
+            fieldErrors.email = [...(fieldErrors.email || []), ...list];
+          } else {
+            fieldErrors[lowerKey] = list;
+          }
+        }
+
+        if (allMessages.length > 0) {
+          detailMessage = allMessages.join(' ');
+        }
       } else if (Array.isArray(data)) {
         const msg = data.map((e) => e.description || e.message).join(' ');
         throw new ApiError(400, msg || 'Validation failed.');
       }
-      throw new ApiError(400, data?.title || data?.message || 'Please check the highlighted input errors.', fieldErrors);
+
+      throw new ApiError(400, detailMessage, fieldErrors);
     }
     throw new ApiError(response.status, data?.message || `Request failed with status ${response.status}.`);
   }
 
   return data;
-
-  
 }
 
 export const api = {
