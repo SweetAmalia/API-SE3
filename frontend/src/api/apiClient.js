@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5267';
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? '';
 
 export class ApiError extends Error {
   constructor(status, message, validationErrors = null) {
@@ -14,9 +14,10 @@ export async function apiFetch(endpoint, options = {}) {
   const response = await fetch(url, {
     ...options,
     credentials: 'include',
-    headers: {
+    headers: { 
       'Content-Type': 'application/json',
-      ...(options.headers || {}),
+      'X-Requested-With': 'XMLHttpRequest',
+      ...options.headers,
     },
   });
 
@@ -54,6 +55,8 @@ export async function apiFetch(endpoint, options = {}) {
   }
 
   return data;
+
+  
 }
 
 export const api = {
