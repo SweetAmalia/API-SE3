@@ -11,12 +11,10 @@ export default function ProjectsPage() {
   const [error, setError] = useState('');
   const [actionStatus, setActionStatus] = useState('');
 
-  // Filter & sort states from Assignment 4
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
   const [sortBy, setSortBy] = useState('default');
 
-  // CRUD UI states
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
 
@@ -52,15 +50,15 @@ export default function ProjectsPage() {
         const matchesCategory = category === 'all' || p.categorie === category;
         const term = search.toLowerCase();
         const matchesSearch =
-          p.naam.toLowerCase().includes(term) ||
-          p.omschrijving.toLowerCase().includes(term);
+          (p.naam || '').toLowerCase().includes(term) ||
+          (p.omschrijving || '').toLowerCase().includes(term);
         return matchesCategory && matchesSearch;
       })
       .sort((a, b) => {
-        if (sortBy === 'name-asc') return a.naam.localeCompare(b.naam);
-        if (sortBy === 'name-desc') return b.naam.localeCompare(a.naam);
-        if (sortBy === 'year-new') return b.jaar - a.jaar;
-        if (sortBy === 'year-old') return a.jaar - b.jaar;
+        if (sortBy === 'name-asc') return (a.naam || '').localeCompare(b.naam || '');
+        if (sortBy === 'name-desc') return (b.naam || '').localeCompare(a.naam || '');
+        if (sortBy === 'year-new') return (b.jaar || 0) - (a.jaar || 0);
+        if (sortBy === 'year-old') return (a.jaar || 0) - (b.jaar || 0);
         return 0;
       });
   }, [projects, category, search, sortBy]);
@@ -97,7 +95,7 @@ export default function ProjectsPage() {
     <section>
       <div className="project-header">
         <h1>Projects</h1>
-        <p>Loading projects from the API soon...</p>
+        <p>Browse through my active and completed projects.</p>
       </div>
 
       {actionStatus && (

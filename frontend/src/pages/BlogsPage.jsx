@@ -67,7 +67,7 @@ export default function BlogsPage() {
     <section>
       <div className="blog-header">
         <h1>Blogposts</h1>
-        <p>Loading blogposts from the API soon...</p>
+        <p>Thoughts, updates, and technical write-ups.</p>
       </div>
 
       {actionStatus && (
@@ -112,44 +112,45 @@ export default function BlogsPage() {
 
       {!loading && !error && blogs.length > 0 && (
         <div className="blogs">
-          {blogs.map((blog) => (
-            <div key={blog.id} className="card">
-              <div className="container">
-                <article>
-                  <h2>{blog.title}</h2>
-                  <p className="blog-date">
-                    Published: {new Date(blog.publicatieDatum).toLocaleDateString()}
-                  </p>
-                  <p>
-                    {blog.inhoud.length > 180
-                      ? `${blog.inhoud.slice(0, 180)}...`
-                      : blog.inhoud}
-                  </p>
+          {blogs.map((blog) => {
+            const content = blog.inhoud || '';
+            return (
+              <div key={blog.id} className="card">
+                <div className="container">
+                  <article>
+                    <h2>{blog.title}</h2>
+                    <p className="blog-date">
+                      Published: {new Date(blog.publicatieDatum).toLocaleDateString()}
+                    </p>
+                    <p>
+                      {content.length > 180 ? `${content.slice(0, 180)}...` : content}
+                    </p>
 
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '15px' }}>
-                    <Link to={`/blogs/${blog.id}`}>Read more..</Link>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '15px' }}>
+                      <Link to={`/blogs/${blog.id}`}>Read more..</Link>
 
-                    {canManage && (
-                      <div style={{ display: 'flex', gap: '8px' }}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setShowCreateForm(false);
-                            setEditingBlog(blog);
-                          }}
-                        >
-                          Edit
-                        </button>
-                        <button type="button" onClick={() => handleDelete(blog)}>
-                          Delete
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </article>
+                      {canManage && (
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowCreateForm(false);
+                              setEditingBlog(blog);
+                            }}
+                          >
+                            Edit
+                          </button>
+                          <button type="button" onClick={() => handleDelete(blog)}>
+                            Delete
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </section>

@@ -118,7 +118,16 @@ export default function ProjectForm({ initialData = null, onSubmit, onCancel }) 
       {getFieldError('jaar') && <span role="alert">{getFieldError('jaar')}</span>}
 
       <label htmlFor="proj-link">Link (optional)</label>
-      <input id="proj-link" name="link" type="url" placeholder="https://..." value={form.link} onChange={handleChange} />
+      <input
+        id="proj-link"
+        name="link"
+        type="url"
+        placeholder="https://..."
+        value={form.link}
+        onChange={handleChange}
+        aria-invalid={Boolean(getFieldError('link'))}
+      />
+      {getFieldError('link') && <span role="alert">{getFieldError('link')}</span>}
 
       {generalError && <span role="alert">{generalError}</span>}
 
