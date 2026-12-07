@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { blogsApi } from '../api/blogsApi';
 import { useAuth } from '../context/AuthContext';
@@ -11,6 +11,11 @@ export default function BlogsPage() {
   const [error, setError] = useState('');
   const [actionStatus, setActionStatus] = useState('');
 
+  // Search & sort states (matching ProjectsPage & project.js)
+  const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState('date-new');
+
+  // CRUD UI states
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingBlog, setEditingBlog] = useState(null);
 
@@ -34,6 +39,32 @@ export default function BlogsPage() {
     loadBlogs(controller.signal);
     return () => controller.abort();
   }, []);
+
+  const filteredBlogs = useMemo(() => {
+    const term = search.toLowerCase();
+
+    return blogs
+      .filter(
+        (b) =>
+          (b.title || '').toLowerCase().includes(term) ||
+          (b.inhoud || '').toLowerCase().includes(term)
+      )
+      .sort((a, b) => {
+        if (sortBy === 'date-new') {
+          return new Date(b.publicatieDatum) - new Date(a.publicatieDatum);
+        }
+        if (sortBy === 'date-old') {
+          return new Date(a.publicatieDatum) - new Date(b.publicatieDatum);
+        }
+        if (sortBy === 'title-asc') {
+          return (a.title || '').localeCompare(b.title || '');
+        }
+        if (sortBy === 'title-desc') {
+          return (b.title || '').localeCompare(a.title || '');
+        }
+        return 0;
+      });
+  }, [blogs, search, sortBy]);
 
   const handleCreate = async (dto) => {
     await blogsApi.create(dto);
@@ -66,12 +97,17 @@ export default function BlogsPage() {
   return (
     <section>
       <div className="blog-header">
-        <h1>Blogposts</h1>
-        <p>Thoughts, updates, and technical write-ups.</p>
+        <h1>My Blogs</h1>
+        <p>Here are some of my latest blog posts.</p>
       </div>
 
       {actionStatus && (
-        <div id="form-status" role="status" aria-live="polite" style={{ marginBottom: '20px', fontWeight: 'bold' }}>
+        <div
+          id="form-status"
+          role="status"
+          aria-live="polite"
+          style={{ marginBottom: '20px', fontWeight: 'bold' }}
+        >
           {actionStatus}
         </div>
       )}
@@ -103,16 +139,40 @@ export default function BlogsPage() {
         />
       )}
 
-      {loading && <p role="status">Loading blogposts...</p>}
-      {error && <p role="alert" style={{ color: '#A32121' }}>{error}</p>}
+      {/* Search & Sort Controls (reusing .project-controls CSS) */}
+      <div className="project-controls">
+        <input
+          type="text"
+          placeholder="Search blogposts..."
+          aria-label="Search blogposts"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
 
-      {!loading && !error && blogs.length === 0 && (
-        <p>No blogposts found.</p>
+        <select
+          aria-label="Sort blogposts"
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+        >
+          <option value="date-new">Date newest</option>
+          <option value="date-old">Date oldest</option>
+          <option value="title-asc">Title A-Z</option>
+          <option value="title-desc">Title Z-A</option>
+        </select>
+      </div>
+
+      {loading && <p role="status">Loading blogposts...</p>}
+      {error && (
+        <p role="alert" style={{ color: '#A32121' }}>
+          {error}
+        </p>
       )}
 
-      {!loading && !error && blogs.length > 0 && (
-        <div className="blogs">
-          {blogs.map((blog) => {
+      {!loading && !error && filteredBlogs.length === 0 && <p>No blogposts found.</p>}
+
+      {!loading && !error && filteredBlogs.length > 0 && (
+        <section className="blogs">
+          {filteredBlogs.map((blog) => {
             const content = blog.inhoud || '';
             return (
               <div key={blog.id} className="card">
@@ -126,8 +186,24 @@ export default function BlogsPage() {
                       {content.length > 180 ? `${content.slice(0, 180)}...` : content}
                     </p>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '15px' }}>
-                      <Link to={`/blogs/${blog.id}`}>Read more..</Link>
+                    <div className="tags">
+                      <span>#Portfolio</span>
+                      <span>#Blog</span>
+                    </div>
+
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        marginTop: '15px',
+                        flexWrap: 'wrap',
+                        gap: '10px',
+                      }}
+                    >
+                      <Link to={`/blogs/${blog.id}`} className="explore">
+                        Read more..
+                      </Link>
 
                       {canManage && (
                         <div style={{ display: 'flex', gap: '8px' }}>
@@ -151,7 +227,7 @@ export default function BlogsPage() {
               </div>
             );
           })}
-        </div>
+        </section>
       )}
     </section>
   );

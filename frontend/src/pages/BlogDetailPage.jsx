@@ -30,33 +30,62 @@ export default function BlogDetailPage() {
     return () => controller.abort();
   }, [id]);
 
+  const paragraphs = (blog?.inhoud || '')
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const isPortfolioBlog = (blog?.title || '').toLowerCase().includes('portfolio');
+
   return (
-    <section className="blog-post">
+    <div id="top">
       {loading && <p role="status">Loading blogpost #{id}...</p>}
 
       {error && (
-        <div className="blog-header">
-          <h1>Blogpost Not Found</h1>
-          <p role="alert" style={{ color: '#A32121' }}>{error}</p>
-        </div>
+        <article className="blog-post">
+          <div className="blog-header">
+            <h1>Blogpost Not Found</h1>
+            <p role="alert" style={{ color: '#A32121' }}>{error}</p>
+          </div>
+        </article>
       )}
 
       {!loading && !error && blog && (
-        <article>
+        <article className="blog-post">
           <header className="blog-header">
+            <p className="blog-category">Portfolio &amp; Development</p>
             <h1>{blog.title}</h1>
             <p className="blog-date">
-              Published on {new Date(blog.publicatieDatum).toLocaleDateString()}
+              {new Date(blog.publicatieDatum).toLocaleDateString('en-US', {
+                month: 'long',
+                year: 'numeric',
+              })}
             </p>
           </header>
 
           <section className="blog-section">
-            <p style={{ whiteSpace: 'pre-line' }}>{blog.inhoud}</p>
+            {paragraphs.map((text, index) => (
+              <p key={index} style={{ whiteSpace: 'pre-line' }}>
+                {text}
+              </p>
+            ))}
+
+            {isPortfolioBlog && (
+              <img src="/mockup.png" alt="Mockup of my portfolio website" />
+            )}
           </section>
         </article>
       )}
 
-      <Link to="/blogs" className="explore">&larr; Back to all blogs</Link>
-    </section>
+      <div style={{ maxWidth: '800px', margin: '20px auto' }}>
+        <Link to="/blogs" className="explore">
+          &larr; Back to all blogs
+        </Link>
+      </div>
+
+      <a href="#top" className="back-to-top" aria-label="Back to top">
+        &uarr;
+      </a>
+    </div>
   );
 }

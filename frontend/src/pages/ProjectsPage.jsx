@@ -4,6 +4,17 @@ import { projectsApi } from '../api/projectsApi';
 import { useAuth } from '../context/AuthContext';
 import ProjectForm from '../components/ProjectForm';
 
+const getProjectImage = (naam = '') => {
+  const lower = naam.toLowerCase();
+  if (lower.includes('portfolio')) {
+    return { src: '/portfolio.png', alt: 'Homepage of the website portfolio' };
+  }
+  if (lower.includes('dodge') || lower.includes('valorant')) {
+    return { src: '/dodge.png', alt: 'Valorant Dodge Game home screen' };
+  }
+  return null;
+};
+
 export default function ProjectsPage() {
   const { canManage } = useAuth();
   const [projects, setProjects] = useState([]);
@@ -11,10 +22,12 @@ export default function ProjectsPage() {
   const [error, setError] = useState('');
   const [actionStatus, setActionStatus] = useState('');
 
+  // Filter & sort states
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
   const [sortBy, setSortBy] = useState('default');
 
+  // CRUD UI states
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
 
@@ -95,11 +108,16 @@ export default function ProjectsPage() {
     <section>
       <div className="project-header">
         <h1>Projects</h1>
-        <p>Browse through my active and completed projects.</p>
+        <p>Explore my technical projects and experiments.</p>
       </div>
 
       {actionStatus && (
-        <div id="form-status" role="status" aria-live="polite" style={{ marginBottom: '20px', fontWeight: 'bold' }}>
+        <div
+          id="form-status"
+          role="status"
+          aria-live="polite"
+          style={{ marginBottom: '20px', fontWeight: 'bold' }}
+        >
           {actionStatus}
         </div>
       )}
@@ -166,49 +184,68 @@ export default function ProjectsPage() {
       </div>
 
       {loading && <p role="status">Loading projects...</p>}
-      {error && <p role="alert" style={{ color: '#A32121' }}>{error}</p>}
-
-      {!loading && !error && filteredProjects.length === 0 && (
-        <p>No projects found.</p>
+      {error && (
+        <p role="alert" style={{ color: '#A32121' }}>
+          {error}
+        </p>
       )}
+
+      {!loading && !error && filteredProjects.length === 0 && <p>No projects found.</p>}
 
       {!loading && !error && filteredProjects.length > 0 && (
         <div className="projects">
-          {filteredProjects.map((project) => (
-            <article key={project.id} className="card">
-              <div className="container" style={{ padding: '16px' }}>
-                <p className="project-category">
-                  {project.categorie} &bull; {project.jaar} &bull; {project.status}
-                </p>
-                <h2>{project.naam}</h2>
-                <p>{project.omschrijving}</p>
-                <p><strong>Duration:</strong> {project.duration}</p>
+          {filteredProjects.map((project) => {
+            const img = getProjectImage(project.naam);
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '15px', flexWrap: 'wrap', gap: '10px' }}>
-                  <Link to={`/projects/${project.id}`} className="explore">
-                    View details &rarr;
-                  </Link>
+            return (
+              <article key={project.id} className="card">
+                {img && <img src={img.src} alt={img.alt} />}
 
-                  {canManage && (
-                    <div style={{ display: 'flex', gap: '8px' }}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowCreateForm(false);
-                          setEditingProject(project);
-                        }}
-                      >
-                        Edit
-                      </button>
-                      <button type="button" onClick={() => handleDelete(project)}>
-                        Delete
-                      </button>
-                    </div>
-                  )}
+                <div className="container" style={{ padding: '16px' }}>
+                  <p className="project-category">
+                    {project.categorie} &bull; {project.jaar} &bull; {project.status}
+                  </p>
+                  <h2>{project.naam}</h2>
+                  <p>{project.omschrijving}</p>
+                  <p>
+                    <strong>Duration:</strong> {project.duration}
+                  </p>
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginTop: '15px',
+                      flexWrap: 'wrap',
+                      gap: '10px',
+                    }}
+                  >
+                    <Link to={`/projects/${project.id}`} className="explore">
+                      View details &rarr;
+                    </Link>
+
+                    {canManage && (
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowCreateForm(false);
+                            setEditingProject(project);
+                          }}
+                        >
+                          Edit
+                        </button>
+                        <button type="button" onClick={() => handleDelete(project)}>
+                          Delete
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       )}
     </section>
