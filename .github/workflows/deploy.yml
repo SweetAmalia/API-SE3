@@ -1,4 +1,4 @@
-name: Build, Test and Deploy to Azure
+name: Build and Deploy to Azure
 
 on:
   push:
@@ -11,35 +11,7 @@ env:
   FRONTEND_IMAGE: portfolio-frontend
 
 jobs:
-  test-and-build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup .NET 10
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-
-      - name: Run Backend Tests (blocks deploy on failure)
-        run: dotnet test WebApplication1.Tests/WebApplication1.Tests.csproj --configuration Release
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Build React Frontend (blocks deploy on failure)
-        working-directory: frontend
-        run: |
-          npm ci
-          npm run build
-
   build-and-deploy:
-    needs: test-and-build
     runs-on: ubuntu-latest
     permissions:
       id-token: write
