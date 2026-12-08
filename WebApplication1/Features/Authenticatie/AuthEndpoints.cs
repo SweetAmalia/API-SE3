@@ -51,12 +51,13 @@ public static class AuthEndpoints
 
         group.MapIdentityApi<IdentityUser>();
 
-        // Current authenticated user info + roles
+       // Current authenticated user info + roles
         group.MapGet("/me", (ClaimsPrincipal user) =>
         {
+            var id = user.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
             var email = user.FindFirstValue(ClaimTypes.Email) ?? user.Identity?.Name ?? string.Empty;
             var roles = user.FindAll(ClaimTypes.Role).Select(c => c.Value).ToList();
-            return Results.Ok(new UserInfoDto(email, roles));
+            return Results.Ok(new UserInfoDto(id, email, roles));
         }).RequireAuthorization();
 
         // Logout endpoint
