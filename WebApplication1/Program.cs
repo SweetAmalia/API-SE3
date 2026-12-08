@@ -67,7 +67,12 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     var db = services.GetRequiredService<ApplicationDbContext>();
-    await db.Database.MigrateAsync();
+    if (db.Database.IsRelational()) {
+        await db.Database.MigrateAsync();
+    }
+    else {
+        await db.Database.EnsureCreatedAsync();
+    }
 
     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
     string[] roles = ["Gast", "Editor", "Admin"];
