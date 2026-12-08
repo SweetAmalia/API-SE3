@@ -72,7 +72,7 @@ export default function HomePage() {
         <h1>Welcome to my Portfolio</h1>
         <article>
           <div className="introduction-text">
-            <h2>Hi, I&apos;m Ling!</h2>
+            <h2>Hi, I&apos;m Ling-Hi!</h2>
             <p>
               I&apos;m a passionate web developer and designer. I&apos;m a second-year HBO-ICT
               Software Engineering student at The Hague University of Applied Sciences, with a
