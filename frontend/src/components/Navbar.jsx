@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router-dom';
 export default function Navbar({ user = null, onLogout }) {
   const isLoggedIn = Boolean(user);
   const roles = user?.roles || [];
+  // In case I want to create admin page later,   const isAdmin = roles.includes('Admin');
 
   return (
     <header>
