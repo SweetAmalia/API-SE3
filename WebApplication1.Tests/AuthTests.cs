@@ -28,7 +28,7 @@ public class AuthTests : IClassFixture<CustomWebApplicationFactory>
         // Act
         var registerResponse = await client.PostAsJsonAsync("api/auth/register", registerDto);
         var loginResponse = await client.PostAsJsonAsync(
-            "api/auth/login",
+            "api/auth/login?useCookies=true",
             new LoginDto(registerDto.Email, registerDto.Password));
         var meResponse = await client.GetAsync("api/auth/me");
 
@@ -54,7 +54,7 @@ public class AuthTests : IClassFixture<CustomWebApplicationFactory>
         var loginDto = new LoginDto("gast@test.nl", "Test1234!");
 
         // Act 
-        var loginResponse = await client.PostAsJsonAsync("api/auth/login", loginDto);
+        var loginResponse = await client.PostAsJsonAsync("api/auth/login?useCookies=true", loginDto);
         var meResponse = await client.GetAsync("api/auth/me");  
 
         // Assert
@@ -72,7 +72,7 @@ public class AuthTests : IClassFixture<CustomWebApplicationFactory>
         var loginDto = new LoginDto("gast@test.nl", "WrongPassword123!");
 
         // Act
-        var loginResponse = await client.PostAsJsonAsync("api/auth/login", loginDto);
+        var loginResponse = await client.PostAsJsonAsync("api/auth/login?useCookies=true", loginDto);
         var meResponse = await client.GetAsync("api/auth/me");  
 
         // Assert

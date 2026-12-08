@@ -83,7 +83,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             HandleCookies = true
         });
 
-        var response = await client.PostAsJsonAsync("/api/auth/login", new LoginDto(email, password));
+        var response = await client.PostAsJsonAsync("/api/auth/login?useCookies=true", new LoginDto(email, password));
         response.EnsureSuccessStatusCode();
 
         return client;
