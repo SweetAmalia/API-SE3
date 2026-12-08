@@ -18,7 +18,6 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
     {
         builder.ConfigureServices(services =>
         {
-            // 1. Verwijder de bestaande SQL Server DbContext-registratie uit Program.cs
             var dbDescriptors = services
                 .Where(d => d.ServiceType == typeof(DbContextOptions<ApplicationDbContext>) ||
                             d.ServiceType == typeof(IDbContextOptionsConfiguration<ApplicationDbContext>))
@@ -29,11 +28,9 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
                 services.Remove(descriptor);
             }
 
-            // 2. Registreer een geïsoleerde InMemory database voor deze test-instantie
             services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseInMemoryDatabase(_dbName));
 
-            // 3. Seed rollen en standaard testgebruikers
             var sp = services.BuildServiceProvider();
             using var scope = sp.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -55,6 +52,12 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             SeedUser(userManager, "editor@test.nl", "Test1234!", "Editor");
             SeedUser(userManager, "admin@test.nl", "Test1234!", "Admin");
         });
+    }
+
+    protected override void ConfigureClient(HttpClient client)
+    {
+        client.DefaultRequestHeaders.Add("X-Requested-With", "XMLHttpRequest");
+        base.ConfigureClient(client);
     }
 
     private static void SeedUser(UserManager<IdentityUser> userManager, string email, string password, string role)

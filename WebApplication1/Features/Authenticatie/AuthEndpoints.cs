@@ -11,7 +11,7 @@ public static class AuthEndpoints
 
         // Register role "Gast" automatisch bij registratie
         group.MapPost("/register", async (
-            RegisterRequestDto dto,
+            RegisterDto dto,
             UserManager<IdentityUser> userManager,
             RoleManager<IdentityRole> roleManager) =>
         {
@@ -50,6 +50,14 @@ public static class AuthEndpoints
         });
 
         group.MapIdentityApi<IdentityUser>();
+
+        // Current authenticated user info + roles
+        group.MapGet("/me", (ClaimsPrincipal user) =>
+        {
+            var email = user.FindFirstValue(ClaimTypes.Email) ?? user.Identity?.Name ?? string.Empty;
+            var roles = user.FindAll(ClaimTypes.Role).Select(c => c.Value).ToList();
+            return Results.Ok(new UserInfoDto(email, roles));
+        }).RequireAuthorization();
 
         // Logout endpoint
         group.MapPost("/logout", async (SignInManager<IdentityUser> signInManager) =>
@@ -97,5 +105,3 @@ public static class AuthEndpoints
         }).RequireAuthorization();
     }
 }
-
-public record RegisterRequestDto(string Email, string Password);
