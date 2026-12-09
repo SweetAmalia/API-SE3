@@ -47,7 +47,7 @@ public static class AuthEndpoints
             }
 
             return Results.Ok(new { message = "Registration successful." });
-        }).WithOrder(-1);
+        }).WithOrder(-1).ExcludeFromDescription();
 
         group.MapIdentityApi<IdentityUser>();
 

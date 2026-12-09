@@ -10,7 +10,7 @@ export default defineConfig({
   server: { 
     proxy: {
       '/api': {
-        target: 'https://localhost:5267',
+        target: 'http://localhost:5267',
         changeOrigin: true,
         secure: false,
       },

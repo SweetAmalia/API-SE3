@@ -29,6 +29,7 @@ public static class ProjectEndpoints
         {
             var created = await service.CreateAsync(dto);
             return Results.Created($"/api/projects/{created.Id}", created);
+            
         }).RequireAuthorization("RequireEditorOrAdminRole");
 
         // PUT: Project wijzigen

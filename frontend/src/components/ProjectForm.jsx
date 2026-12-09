@@ -75,7 +75,6 @@ export default function ProjectForm({ initialData = null, onSubmit, onCancel }) 
     } catch (err) {
       setGeneralError(err.message);
       if (err.validationErrors) {
-        // Normalize PascalCase keys from ASP.NET to camelCase
         const normalized = {};
         for (const [key, messages] of Object.entries(err.validationErrors)) {
           normalized[key.toLowerCase()] = Array.isArray(messages) ? messages.join(' ') : messages;
@@ -117,7 +116,7 @@ export default function ProjectForm({ initialData = null, onSubmit, onCancel }) 
       <input id="proj-jaar" name="jaar" type="number" min="1900" max="2100" value={form.jaar} onChange={handleChange} aria-invalid={Boolean(getFieldError('jaar'))} />
       {getFieldError('jaar') && <span role="alert">{getFieldError('jaar')}</span>}
 
-      <label htmlFor="proj-link">Link (optional)</label>
+      <label htmlFor="proj-link">Link *</label>
       <input
         id="proj-link"
         name="link"

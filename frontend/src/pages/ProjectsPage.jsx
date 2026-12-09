@@ -16,7 +16,7 @@ const getProjectImage = (naam = '') => {
 };
 
 export default function ProjectsPage() {
-  const { canManage } = useAuth();
+  const { canManage, user } = useAuth();
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -104,6 +104,25 @@ export default function ProjectsPage() {
     }
   };
 
+  const handleTestForbidden = async () => {
+    setActionStatus('');
+    try {
+      await projectsApi.create({
+        naam: 'Unauthorized Test',
+        omschrijving: 'Testing 403 Forbidden as Gast',
+        categorie: 'Test',
+        jaar: 2026,
+        status: 'Concept',
+        duration: '1 week',
+      });
+    } catch (err) {
+      setActionStatus(err.message);
+    }
+  };
+
+  const isStatusError =
+    actionStatus.startsWith('401') || actionStatus.startsWith('403');
+
   return (
     <section>
       <div className="project-header">
@@ -114,9 +133,13 @@ export default function ProjectsPage() {
       {actionStatus && (
         <div
           id="form-status"
-          role="status"
+          role={isStatusError ? 'alert' : 'status'}
           aria-live="polite"
-          style={{ marginBottom: '20px', fontWeight: 'bold' }}
+          style={{
+            marginBottom: '20px',
+            fontWeight: 'bold',
+            color: isStatusError ? '#A32121' : 'inherit',
+          }}
         >
           {actionStatus}
         </div>
@@ -133,6 +156,36 @@ export default function ProjectsPage() {
             style={{ padding: '10px 16px', cursor: 'pointer' }}
           >
             {showCreateForm ? 'Close Form' : '+ Add New Project'}
+          </button>
+        </div>
+      )}
+
+      {user && !canManage && (
+        <div
+          role="status"
+          style={{
+            padding: '12px 16px',
+            marginBottom: '20px',
+            border: '1px solid #cbd5e1',
+            backgroundColor: '#f8fafc',
+            borderRadius: '6px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '10px',
+          }}
+        >
+          <span>
+            Logged in as <strong>Gast</strong> (read-only). Only <strong>Editor</strong> or{' '}
+            <strong>Admin</strong> roles can create, edit, or delete projects.
+          </span>
+          <button
+            type="button"
+            onClick={handleTestForbidden}
+            style={{ padding: '6px 12px', cursor: 'pointer' }}
+          >
+            Check Write Access
           </button>
         </div>
       )}

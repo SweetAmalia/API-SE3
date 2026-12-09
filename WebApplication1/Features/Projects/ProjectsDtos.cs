@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.Identity.Client;
 namespace WebApplication1.Models.Dtos;
 
 // Wat de client meestuurt bij POST of PUT (zonder Id)
