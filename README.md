@@ -87,7 +87,57 @@ start coveragereport/index.html
 ```
 
 ---
-Built as the backend foundation for my personal portfolio website, ready to be connected to a React frontend.
+
+# Frontend Setup 
+
+The React SPA lives in the `frontend/` directory and connects to the ASP.NET Core Minimal API via isolated API modules (`src/api/`).
+
+### Running the React Frontend Locally
+1. Make sure the .NET backend API is running first (`dotnet run`).
+2. Open a second terminal in the `frontend/` directory:
+``` bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5xxx in your browser. Vite proxies all /api/ requests directly to the local backend. 
+
+If you want to run the frontend with production, you want to make sure you are already in right file `frontend/` and open terminal:
+``` bash
+cd frontend 
+npm run build
+```
+
+Login sets an encrypted HttpOny cookie, so no passwords, API keys or tokens are stored in frontend source code. 
+---
+
+# Docker & Cloud Deployment 
+
+Make sure to install the according software/extensions:
+- Docker Desktop
+- Azure CLI
+
+### Running the Full Stack locally with Docker compose
+
+Ensure Docker Desktop is running, then start the frontend, backend and db containers from the repository root:
+``` bash
+docker compose up -d --build
+docker compose ps 
+```
+
+The "docker compose ps" is to showcase the command, service , time of creation and active status of each server. 
+
+### CI/CD Pipeline & Azure hosting
+
+Pushing any commits to `main` will trigger the Github Actions workflow!!
+
+Quality Gate: There is quality gate runs setup to make sure deployment is blocked if the tests do not succeed. (dotnet test and npm run build) If either fails, deployment is blocked.
+Container Build & Push: Containers build the docker images for frontend and backend and pushes them to the ACR (Azure Container Registry)
+Azure Deployment: Azure deploys the new container rivisions to Azure Container Apps over HTTPS, connected via Azure Secrets to a managed Azure SQL Database sp existing records remain intact across releases. 
+
+---
+Built as the backend foundation for my personal portfolio website, connected with Azure and ready for deployments. 
 
 
 
